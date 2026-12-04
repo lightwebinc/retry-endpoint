@@ -3,7 +3,7 @@ module github.com/lightwebinc/retry-endpoint
 go 1.26.2
 
 require (
-	github.com/alicebob/miniredis/v2 v2.40.0
+	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/lightwebinc/shard-common v0.27.3
 	github.com/prometheus/client_golang v1.25.0
 	go.opentelemetry.io/otel v1.47.0
