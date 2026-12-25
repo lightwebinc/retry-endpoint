@@ -24,18 +24,6 @@ With `-mc-join-enabled=false` the endpoint runs tee-only:
 no multicast join and no shared data-port bind at all. See
 [Configuration](docs/configuration.md) for the fail-closed rules.
 
-```
-shard-proxy ──multicast──▶ FF05::B:<shard>:9001
-                                         │
-                          ┌──────────────┤
-                          │              │
-                          ▼              ▼
-               shard-listener  retry-endpoint
-               (gap detected → NACK) ──UDP──▶ [nack-addr]:9300
-                          │                   │
-                          ◀── ACK / MISS ─────┘
-```
-
 ## Documentation
 
 - [Architecture](docs/architecture.md): pipeline overview, ingress, cache, NACK server, retransmit, beacon, NACK bind address, package structure
