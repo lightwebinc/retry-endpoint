@@ -12,6 +12,8 @@ Caching endpoint for NACK-based retransmission in the BSV multicast pipeline.
 Receives BRC-124/BRC-128 frames from the multicast fabric, caches them, and retransmits
 on demand to `shard-listener` nodes that detect sequence gaps.
 
+![retry-endpoint keeps a copy of every multicast frame and sends a frame again when a listener that missed it asks](docs/figures/gap-recovery.svg)
+
 The cache can also (or instead) be fed by co-resident processes.
 `-tee-listen` accepts the proxy's `-retry-tee` mirror (own-origin frames, raw)
 and the listener's `-retry-tee` mirror (fabric-received frames, source-preserving

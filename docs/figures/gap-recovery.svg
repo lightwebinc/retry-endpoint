@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">retry-endpoint: a cache that sends lost frames again</title>
+  <desc id="d">shard-proxy sends numbered frames to multicast groups, and both shard-listener and retry-endpoint receive them. retry-endpoint keeps a copy of every frame. When a listener sees a skipped number it sends a NACK, and the endpoint sends the kept frame again and answers ACK, or answers MISS.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#9aa3b5"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b93f5"/>
+    </marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .wb { font-size: 12px; font-weight: 500; fill: #ffffff; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#000000"/>
+
+  <!-- proxy -->
+  <rect class="box" x="24" y="120" width="170" height="86" rx="12"/>
+  <text class="h" x="40" y="150">shard-proxy</text>
+  <text class="s" x="40" y="170">sends numbered frames</text>
+  <text class="s" x="40" y="187">to multicast groups</text>
+
+  <path class="plane" d="M194 163H244V83H296" marker-end="url(#b)"/>
+  <path class="plane" d="M244 163V280H296" marker-end="url(#b)"/>
+
+  <!-- same-host feed -->
+  <rect class="box" x="24" y="274" width="170" height="86" rx="12"/>
+  <text class="h" x="40" y="304">Same-host mirror</text>
+  <text class="s" x="40" y="324">a proxy or listener can</text>
+  <text class="s" x="40" y="341">feed the cache directly</text>
+  <path class="line" d="M194 322H296" marker-end="url(#a)"/>
+
+  <!-- listener -->
+  <rect class="box" x="300" y="40" width="240" height="86" rx="12"/>
+  <text class="h" x="316" y="70">shard-listener</text>
+  <text class="s" x="316" y="90">sees a skipped number and</text>
+  <text class="s" x="316" y="107">asks for the missing frames</text>
+
+  <path class="line" d="M370 126V230" marker-end="url(#a)"/>
+  <path class="line" d="M470 234V130" marker-end="url(#a)"/>
+  <text class="lab" x="382" y="184">NACK</text>
+  <text class="lab" x="482" y="184">ACK or MISS</text>
+
+  <!-- endpoint -->
+  <rect class="key" x="300" y="234" width="240" height="126" rx="12"/>
+  <text class="w" x="316" y="266">retry-endpoint</text>
+  <text class="wb" x="316" y="292">keeps a copy of every frame,</text>
+  <text class="wb" x="316" y="310">looks up the ones asked for,</text>
+  <text class="wb" x="316" y="328">sends them again</text>
+
+  <!-- results -->
+  <path class="line" d="M540 280H590V188H636" marker-end="url(#a)"/>
+  <path class="line" d="M540 322H636" marker-end="url(#a)"/>
+
+  <rect class="box" x="640" y="150" width="296" height="76" rx="12"/>
+  <text class="h" x="656" y="178">On a hit</text>
+  <text class="s" x="656" y="198">the frame goes out again, by multicast</text>
+  <text class="s" x="656" y="214">or straight to the listener that asked</text>
+
+  <rect class="box" x="640" y="284" width="296" height="76" rx="12"/>
+  <text class="h" x="656" y="312">Beacon</text>
+  <text class="s" x="656" y="332">advertises the endpoint, so listeners</text>
+  <text class="s" x="656" y="348">find it without static configuration</text>
+
+  <text class="lab" x="24" y="386">On a miss the endpoint answers MISS, and the listener moves on to the next endpoint.</text>
+</svg>
