@@ -37,7 +37,7 @@ func TestBuildSSMGroupSources_BlockBroadcastFollowsPublishers(t *testing.T) {
 	manifest := a("2001:db8::f01")
 	cfg := &config.Config{
 		SourceMode:           "ssm",
-		MCPrefix:             0xFF35,
+		MCPrefix:             0xFF05,
 		MCGroupID:            shard.DefaultGroupID,
 		NumGroups:            4,
 		BEEFEnabled:          true,
@@ -99,7 +99,7 @@ func TestBuildSSMGroupSources_NoPublishers(t *testing.T) {
 
 			cfg := &config.Config{
 				SourceMode:           "ssm",
-				MCPrefix:             0xFF35,
+				MCPrefix:             0xFF05,
 				MCGroupID:            shard.DefaultGroupID,
 				NumGroups:            4,
 				MCJoinEnabled:        tc.join,

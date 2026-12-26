@@ -164,8 +164,8 @@ it joins). ASM is the default.
 ### `-source-mode` / `SOURCE_MODE` (default: `asm`)
 
 Addressing model. `asm` accepts every `-scope` value in the table above. `ssm`
-derives the prefix via `shard.Prefix(SSM, scope)`, FF35 at `site` and FF3E at
-`global`, and rejects any other `-scope`.
+derives the prefix via `shard.Prefix(SSM, scope)`, FF05 at `site` and FF0E at
+`global` (the FF0X::B block, joined as (S,G)), and rejects any other `-scope`.
 
 ### `-bind-source` / `BIND_SOURCE` (default: `""`)
 
@@ -730,81 +730,48 @@ seconds field). Listeners evict endpoints that have not sent an ADVERT within
 
 ### `-beacon-scope` / `BEACON_SCOPE` (default: `site`)
 
-Multicast scope for ADVERT datagrams. The group address also depends on
-`-source-mode` and on `-control-group-compat` (below): per BRC-126 §Beacon
-Scopes and BRC-129 §Source Mode and Address Range, the control-plane groups
-take the source-specific `FF3x` prefix under SSM.
+Multicast scope for ADVERT datagrams. Per BRC-126 §Beacon Scopes and
+BRC-129 §Source Mode and Address Range the control-plane groups sit in the
+FF0X::B block; under `-source-mode ssm` listeners join them as (S,G).
 
 | Value            | ASM group(s)     | SSM group(s)     | Use case                                                        |
 | ---------------- | ---------------- | ---------------- | --------------------------------------------------------------- |
-| `site`           | `FF05::B:FFFD`   | `FF35::B:FFFD`   | All listeners on the local site                                 |
+| `site`           | `FF05::B:FFFD`   | `FF05::B:FFFD`   | All listeners on the local site                                 |
 | `org`            | `FF08::B:FFFD`   | none             | Organization-wide discovery                                     |
-| `global`         | `FF0E::B:FFFD`   | `FF3E::B:FFFD`   | Inter-AS via MP-BGP MVPN                                        |
+| `global`         | `FF0E::B:FFFD`   | `FF0E::B:FFFD`   | Inter-AS via MP-BGP MVPN                                        |
 | `both` / `all`   | all three groups | none             | Site + org + global simultaneously (three ADVERTs per interval)  |
 
 `both` and `all` are synonyms: they set the ADVERT wire scope byte to `0xFF`
 and emit one ADVERT to each of the three groups per interval.
 
-BRC-129 tables an SSM control group at site and global scope only, so `org`
-(and therefore `both` / `all`, which cover it) has no source-specific
-form. With `-control-group-compat derived`, combining any of them with
-`-source-mode ssm` is a startup error rather than a silent fall back to
-`FF08`: use `-beacon-scope site` and/or a second instance at
-`-beacon-scope global`. With `asm-only` or `both` they keep working
-unchanged (`both` at `all` scope adds `FF35` and `FF3E` and leaves `FF08`
-alone), so a binary upgrade at default settings can never fail to start.
+BRC-129 tables an SSM control group at site and global scope only. With
+`-control-group-compat derived` and `-source-mode ssm`, `org`, `both` and
+`all` are a startup error: use `-beacon-scope site` and/or a second instance
+at `-beacon-scope global`. With `asm-only` or `both` they advertise into the
+three FF0X::B groups.
 
-The ADVERT wire scope byte is unaffected: an ADVERT sent to `FF35::B:FFFD`
-still carries scope byte `0x05`. SSM changes the address, not the format.
+The ADVERT wire scope byte is the scope: an ADVERT sent to `FF05::B:FFFD`
+carries scope byte `0x05` in either source mode.
 
 ### `-control-group-compat` / `CONTROL_GROUP_COMPAT` (default: `asm-only`)
 
-Which multicast prefix the control-plane group at BRC-129 index `0xFFFD`
-(the beacon group this endpoint advertises into) is derived from.
+Which prefix derivation the control-plane group at BRC-129 index `0xFFFD`
+(the beacon group this endpoint advertises into) uses.
 
 | Value | Advertises into |
 |-------|-----------------|
-| `asm-only` (default) | Always the any-source `FF0x` form, ignoring `-source-mode`; the same wire as an endpoint without this flag. |
-| `both` | Both the `FF0x` form and the `-source-mode`-derived form where one exists (one ADVERT to each per interval). |
-| `derived` | The `-source-mode`-derived form only: `FF3x` under `-source-mode ssm`. BRC-126/129 conformant. |
+| `asm-only` (default) | The scope-table form, ignoring `-source-mode`. |
+| `both` | The scope-table form and the `-source-mode`-derived form, deduplicated. |
+| `derived` | The `-source-mode`-derived form only. |
 
-Under `-source-mode asm` all three collapse to the same `FF0x` prefixes, so
-the flag does nothing in an ASM deployment.
+All three resolve to the same group: `FF05::B:FFFD` at site scope and
+`FF0E::B:FFFD` at global scope, in either source mode. The flag is kept so
+existing configs still parse.
 
-**This is a flag day.** An endpoint without this flag advertises into the
-any-source prefix whatever `-source-mode` says, while its data plane derives
-`FF3x`. A listener joined to
-`FF35::B:FFFD` hears nothing from an endpoint still advertising into
-`FF05::B:FFFD`, and an ADVERT that lands on the wrong group raises no error
-anywhere: the symptom is that listeners' endpoint registries simply stay
-empty and every NACK falls back to the static seeds.
-
-The default is `asm-only` precisely so that upgrading retry endpoints is
-safe on its own: the binary changes, the wire does not.
-
-**Rollout order** (the other sender is `shard-manifest`; the receivers are
-`shard-listener` and `shard-proxy`):
-
-1. Roll every **receiver** (shard-listener, shard-proxy). Their default is
-   `both`, so they join the legacy and the conformant group together.
-2. Roll every **sender** (retry-endpoint, shard-manifest). Default
-   `asm-only`; the wire does not move.
-3. One converge sets the **senders** to `derived`. ADVERTs move to `FF3x`,
-   which every receiver from step 1 already joined.
-4. After a soak, one converge sets the **receivers** to `derived` to drop
-   the legacy join.
-
-Setting this endpoint to `derived` before step 1 has covered every listener
-is the one ordering that silently strands a peer. `both` is the escape hatch
-for a deployment that is knowingly mixed and does not want a second converge.
-
-Under `-source-mode ssm` a fabric's multicast routes and PIM/smcroute group
-ranges are usually derived from the source mode too, and so cover
-`ff35::/16` and `ff3e::/16` but not `ff05::/16`. The legacy leg of `both`
-therefore reaches only same-segment listeners on such a fabric. Check that
-anything keyed on the group prefix rather than on `ff00::/8` (multicast routes,
-PIM/smcroute group ranges, MLD snooping filters, narrowed firewall rules)
-covers the SSM block before moving off `asm-only`.
+Under `-source-mode ssm` the fabric's PIM-SSM range must include the FF0X::B
+block (RFC 4604 s2), and anything keyed on the group prefix (multicast
+routes, PIM/smcroute group ranges, MLD snooping filters, firewall rules)
+must cover `ff05::b:0/112` and `ff0e::b:0/112`.
 
 ### `-beacon-flags-multicast` / `BEACON_FLAGS_MULTICAST` (default: `true`)
 

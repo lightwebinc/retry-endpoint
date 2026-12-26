@@ -655,12 +655,9 @@ func run() error {
 		if cfg.BindSource != "" {
 			bindSrc = net.ParseIP(cfg.BindSource)
 		}
-		// BRC-126 §Beacon Scopes / BRC-129 §Source Mode: under SSM the
-		// beacon group takes the source-specific FF3x prefix, not the
-		// any-source FF0x one. -control-group-compat selects which; its
-		// default ("asm-only") keeps the pre-fix wire so an un-upgraded
-		// listener still hears this endpoint. Config.Load has already
-		// validated this.
+		// BRC-126 §Beacon Scopes / BRC-129 §Source Mode: the beacon group
+		// is FF0X::B:FFFD (FF05 site, FF0E global), joined as (S,G) under
+		// SSM. Config.Load has already validated -control-group-compat.
 		beaconPrefixes, perr := cfg.BeaconGroupPrefixes()
 		if perr != nil {
 			return fmt.Errorf("beacon group: %w", perr)

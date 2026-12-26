@@ -46,9 +46,9 @@ type Config struct {
 
 	// GroupPrefixes are the upper-16-bit multicast prefixes to advertise
 	// into, already resolved from (-control-group-compat, -source-mode,
-	// -beacon-scope) by config.Config.BeaconGroupPrefixes. BRC-126 and
-	// BRC-129 require FF3x under SSM (FF35 site, FF3E global), not the
-	// any-source FF0x form; carrying the resolved list here keeps that
+	// -beacon-scope) by config.Config.BeaconGroupPrefixes. Under SSM BRC-129
+	// puts them on FF0X::B (FF05 site, FF0E global) with (S,G) joins;
+	// carrying the resolved list here keeps that
 	// decision in one place (config/controlgroup.go) instead of a scope
 	// table in this package.
 	//
@@ -126,10 +126,9 @@ func (s *Sender) Run(ctx context.Context) error {
 		}
 	}()
 
-	// The group list is logged in full, not just counted: on the BRC-126/129
-	// flag day "which group am I advertising into" is the question an
-	// operator has to answer from the logs, because landing on the wrong one
-	// produces no error at either end.
+	// The group list is logged in full, not just counted: "which group am I
+	// advertising into" is a question an operator answers from the logs,
+	// because landing on the wrong one produces no error at either end.
 	dests := make([]string, 0, len(groups))
 	for _, grp := range groups {
 		dests = append(dests, grp.String())
@@ -198,9 +197,9 @@ func (s *Sender) buildADVERT() []byte {
 //
 // The prefixes are NOT derived here. BRC-126 §Beacon Scopes and BRC-129
 // §Source Mode and Address Range make the control-plane group address a
-// function of the source mode as well as the scope: FF35::B:FFFD at site
-// scope under SSM, not FF05::B:FFFD, and this package has no view of
-// -source-mode. config.Config.BeaconGroupPrefixes resolves it (reusing
+// function of the source mode as well as the scope (FF05::B:FFFD at site
+// scope, FF0E::B:FFFD at global scope under SSM), and this package has no
+// view of -source-mode. config.Config.BeaconGroupPrefixes resolves it (reusing
 // shard.Prefix, the same helper the data plane uses) and hands the answer
 // down in Config.GroupPrefixes.
 func (s *Sender) beaconGroups() []*net.UDPAddr {
