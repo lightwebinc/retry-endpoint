@@ -200,10 +200,9 @@ type Config struct {
 
 	// ControlGroupCompat selects which multicast prefix the control-plane
 	// groups (BRC-129 index 0xFFFD: ADVERT beacon + BRC-139 manifest) are
-	// derived from: "asm-only" | "both" | "derived". See
-	// config/controlgroup.go for the rollout order. Senders default to
-	// "asm-only" so upgrading this binary never moves the wire out from
-	// under an un-upgraded listener.
+	// derived from: "asm-only" | "both" | "derived". All three resolve to
+	// the same FF0X::B group at site and global scope; see
+	// config/controlgroup.go.
 	ControlGroupCompat   string
 	BeaconTier           uint          // 0 = closest to source
 	BeaconPreference     uint          // weighting within tier; higher = preferred
@@ -406,10 +405,10 @@ func Load() (*Config, error) {
 		"beacon scope: site | org | global | both | all")
 	flag.StringVar(&c.ControlGroupCompat, "control-group-compat", envStr("CONTROL_GROUP_COMPAT", ControlGroupASMOnly),
 		"prefix for the BRC-129 0xFFFD control groups this endpoint advertises into: "+
-			"'asm-only' (default, sender-safe) = always the any-source FF0x form; "+
-			"'both' = advertise into FF0x and the -source-mode-derived FF3x; "+
-			"'derived' = BRC-126/129 conformant, FF3x under -source-mode=ssm. "+
-			"Move senders off 'asm-only' only after every listener runs 'both' or 'derived'")
+			"'asm-only' (default) = the scope-table FF0X form; "+
+			"'both' = scope-table and -source-mode-derived prefixes, deduplicated; "+
+			"'derived' = BRC-126/129 derivation from -source-mode and scope. "+
+			"All three yield FF05::B:FFFD at site and FF0E::B:FFFD at global")
 	flag.BoolVar(&c.BeaconFlagsUnicast, "beacon-flags-unicast", envBool("BEACON_FLAGS_UNICAST", false),
 		"advertise unicast retransmit support")
 	flag.BoolVar(&c.BeaconFlagsMulticast, "beacon-flags-multicast", envBool("BEACON_FLAGS_MULTICAST", true),
@@ -678,9 +677,7 @@ func Load() (*Config, error) {
 	}
 
 	// Control-plane group prefix (BRC-126 §Beacon Scopes / BRC-129 §Source
-	// Mode and Address Range). See config/controlgroup.go for the flag-day
-	// rollout order; the sender default is "asm-only" so upgrading this
-	// binary alone can never strand an un-upgraded listener.
+	// Mode and Address Range). See config/controlgroup.go.
 	c.ControlGroupCompat = strings.ToLower(strings.TrimSpace(c.ControlGroupCompat))
 	switch c.ControlGroupCompat {
 	case ControlGroupASMOnly, ControlGroupBoth, ControlGroupDerived:

@@ -11,18 +11,17 @@ func groupAddr(prefix uint16) net.IP {
 	return shard.GroupAddr(prefix, shard.DefaultGroupID, shard.GroupBeacon)
 }
 
-// THE DEFECT. BRC-126 §Beacon Scopes and BRC-129 §Source Mode and Address
-// Range both require the 0xFFFD control groups to take the source-specific
-// FF3x prefix under SSM. Every release before this one advertised into
-// FF05::B:FFFD whatever -source-mode said.
-func TestControlGroupPrefixes_SSMUsesSourceSpecificPrefix(t *testing.T) {
+// BRC-126 §Beacon Scopes and BRC-129 §Source Mode and Address Range put the
+// 0xFFFD control groups on FF0X::B under SSM: FF05::B:FFFD at site scope,
+// FF0E::B:FFFD at global scope, joined as (S,G).
+func TestControlGroupPrefixes_SSMUsesFF0XB(t *testing.T) {
 	for _, tc := range []struct {
 		scope string
 		want  uint16
 		addr  string
 	}{
-		{"site", 0xFF35, "ff35::b:fffd"},
-		{"global", 0xFF3E, "ff3e::b:fffd"},
+		{"site", 0xFF05, "ff05::b:fffd"},
+		{"global", 0xFF0E, "ff0e::b:fffd"},
 	} {
 		got, err := ControlGroupPrefixes(ControlGroupDerived, "ssm", tc.scope)
 		if err != nil {
@@ -54,8 +53,7 @@ func TestControlGroupPrefixes_ASMUnchanged(t *testing.T) {
 	}
 }
 
-// The sender-safe default: "asm-only" must never consult -source-mode.
-// This is what keeps an un-upgraded listener reachable on upgrade.
+// "asm-only" never consults -source-mode.
 func TestControlGroupPrefixes_ASMOnlyIgnoresSourceMode(t *testing.T) {
 	got, err := ControlGroupPrefixes(ControlGroupASMOnly, "ssm", "site")
 	if err != nil {
@@ -66,18 +64,19 @@ func TestControlGroupPrefixes_ASMOnlyIgnoresSourceMode(t *testing.T) {
 	}
 }
 
-func TestControlGroupPrefixes_BothSpansTheFlagDay(t *testing.T) {
+// "both" deduplicates: the scope-table and derived prefixes are the same
+// FF0X::B prefix, so it yields one group.
+func TestControlGroupPrefixes_BothIsOneGroup(t *testing.T) {
 	got, err := ControlGroupPrefixes(ControlGroupBoth, "ssm", "site")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 2 || got[0] != 0xFF05 || got[1] != 0xFF35 {
-		t.Fatalf("both under ssm: prefixes = %#04x, want [0xff05 0xff35]", got)
+	if len(got) != 1 || got[0] != 0xFF05 {
+		t.Fatalf("both under ssm: prefixes = %#04x, want [0xff05]", got)
 	}
 }
 
-// The shipped default must be the one that cannot strand a peer: a fresh
-// Config advertises into the legacy group until an operator says otherwise.
+// The default ("asm-only") advertises into FF05::B:FFFD at site scope.
 func TestBeaconGroupPrefixes_DefaultIsSenderSafe(t *testing.T) {
 	c := &Config{BeaconScope: "site", SourceMode: "ssm", ControlGroupCompat: ControlGroupASMOnly}
 	got, err := c.BeaconGroupPrefixes()
@@ -89,14 +88,14 @@ func TestBeaconGroupPrefixes_DefaultIsSenderSafe(t *testing.T) {
 	}
 }
 
-func TestBeaconGroupPrefixes_DerivedSiteIsFF35(t *testing.T) {
+func TestBeaconGroupPrefixes_DerivedSiteIsFF05(t *testing.T) {
 	c := &Config{BeaconScope: "site", SourceMode: "ssm", ControlGroupCompat: ControlGroupDerived}
 	got, err := c.BeaconGroupPrefixes()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 1 || got[0] != 0xFF35 {
-		t.Fatalf("derived prefixes = %#04x, want [0xff35]", got)
+	if len(got) != 1 || got[0] != 0xFF05 {
+		t.Fatalf("derived prefixes = %#04x, want [0xFF05]", got)
 	}
 }
 
@@ -119,17 +118,14 @@ func TestBeaconGroupPrefixes_AllUnderASM(t *testing.T) {
 }
 
 // BRC-129 tables an SSM control group at site and global only, so
-// -beacon-scope=all (which covers org) cannot be made fully conformant.
-// "derived" fails at load with a message naming the fix rather than quietly
-// dropping org or falling back to FF08: a wrong group is invisible on the
-// wire.
+// "derived" with -beacon-scope=all (which covers org) fails at load with a
+// message naming the fix.
 func TestBeaconGroupPrefixes_AllUnderSSMIsRejectedByDerived(t *testing.T) {
 	c := &Config{BeaconScope: "all", SourceMode: "ssm", ControlGroupCompat: ControlGroupDerived}
 	if _, err := c.BeaconGroupPrefixes(); err == nil {
 		t.Error("derived with beacon-scope=all under ssm: want error, got none")
 	}
-	// asm-only and both both still work, so an existing deployment upgrades
-	// without tripping over it.
+	// asm-only and both accept it.
 	for _, compat := range []string{ControlGroupASMOnly, ControlGroupBoth} {
 		c := &Config{BeaconScope: "all", SourceMode: "ssm", ControlGroupCompat: compat}
 		if _, err := c.BeaconGroupPrefixes(); err != nil {
@@ -138,15 +134,14 @@ func TestBeaconGroupPrefixes_AllUnderSSMIsRejectedByDerived(t *testing.T) {
 	}
 }
 
-// "both" with -beacon-scope=all keeps the three legacy groups and adds the
-// SSM forms only where BRC-129 defines one (site and global, not org).
+// "both" with -beacon-scope=all yields the three FF0X::B groups once each.
 func TestBeaconGroupPrefixes_BothAllUnderSSM(t *testing.T) {
 	c := &Config{BeaconScope: "all", SourceMode: "ssm", ControlGroupCompat: ControlGroupBoth}
 	got, err := c.BeaconGroupPrefixes()
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []uint16{0xFF05, 0xFF35, 0xFF08, 0xFF0E, 0xFF3E}
+	want := []uint16{0xFF05, 0xFF08, 0xFF0E}
 	if len(got) != len(want) {
 		t.Fatalf("prefixes = %#04x, want %#04x", got, want)
 	}

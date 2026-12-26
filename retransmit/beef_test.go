@@ -14,8 +14,8 @@ import (
 // domain-tagged group derived from its TopicID at offset 56, never from the
 // offset-8 ContentID (which is not a shard key).
 func TestTargetGroup_BEEF(t *testing.T) {
-	eng := shard.New(0xFF35, shard.DefaultGroupID, 2)
-	pe, err := shard.NewPlane(0xFF35, shard.DefaultGroupID, 4, shard.DomainBEEF)
+	eng := shard.New(0xFF05, shard.DefaultGroupID, 2)
+	pe, err := shard.NewPlane(0xFF05, shard.DefaultGroupID, 4, shard.DomainBEEF)
 	if err != nil {
 		t.Fatalf("NewPlane: %v", err)
 	}
@@ -54,7 +54,7 @@ func TestTargetGroup_BEEF(t *testing.T) {
 // TestTargetGroup_BEEFDisabled proves a V9 frame errors (rather than
 // misrouting) when the plane engine is not wired.
 func TestTargetGroup_BEEFDisabled(t *testing.T) {
-	eng := shard.New(0xFF35, shard.DefaultGroupID, 2)
+	eng := shard.New(0xFF05, shard.DefaultGroupID, 2)
 	r := New(eng, nil, 9001, time.Second, nil, nil, false)
 
 	raw, _ := objfmt.BEEFMulticastBytes(objfmt.TopicID("tm_x"), []byte{0x01, 0x00, 0xBE, 0xEF})
@@ -67,7 +67,7 @@ func TestTargetGroup_BEEFDisabled(t *testing.T) {
 // TestTargetGroup_TxUnchanged guards the existing derivations around the new
 // V9 case.
 func TestTargetGroup_TxUnchanged(t *testing.T) {
-	eng := shard.New(0xFF35, shard.DefaultGroupID, 2)
+	eng := shard.New(0xFF05, shard.DefaultGroupID, 2)
 	r := New(eng, nil, 9001, time.Second, nil, nil, false)
 
 	var txID [32]byte

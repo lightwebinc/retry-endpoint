@@ -223,8 +223,8 @@ emitter and an SSM consumer:
   with no publisher left to join (`-ssm-publishers-static` empty, or
   listing only this node's own source) the endpoint logs a warning at
   startup.
-- **Addressing** uses `FF35::B:idx` (site SSM) or `FF3E::B:idx`
-  (global SSM); `-scope` must be `site` or `global` under SSM.
+- **Addressing** uses `FF05::B:idx` (site) or `FF0E::B:idx`
+  (global) with (S,G) joins; `-scope` must be `site` or `global` under SSM.
 
 See the [Source-Specific Multicast design](https://github.com/lightwebinc/bsv-multicast/blob/main/DESIGN.md#source-specific-multicast-ssm)
 for fabric prerequisites (PIM-SSM, MLDv2, raised `mld_max_msf`).
@@ -551,22 +551,17 @@ the listener's `-beacon-port` default) of the configured beacon multicast group:
 
 | `-beacon-scope` | ASM group(s)     | SSM group(s)     | Purpose                                        |
 | --------------- | ---------------- | ---------------- | ---------------------------------------------- |
-| `site`          | `FF05::B:FFFD`   | `FF35::B:FFFD`   | Intra-site listener discovery                  |
+| `site`          | `FF05::B:FFFD`   | `FF05::B:FFFD`   | Intra-site listener discovery                  |
 | `org`           | `FF08::B:FFFD`   | none             | Organization-wide discovery                    |
-| `global`        | `FF0E::B:FFFD`   | `FF3E::B:FFFD`   | Inter-AS discovery via MP-BGP MVPN             |
+| `global`        | `FF0E::B:FFFD`   | `FF0E::B:FFFD`   | Inter-AS discovery via MP-BGP MVPN             |
 | `both` / `all`  | all three groups | none             | Mixed deployments (three ADVERTs per interval) |
 
-The group address is a function of the source mode as well as the scope, per
-BRC-126 §Beacon Scopes and BRC-129 §Source Mode and Address Range: under SSM
-the control-plane groups take the source-specific `FF3x` prefix, exactly as
-the data-plane shard groups do. Which form this endpoint advertises into is
-selected by `-control-group-compat`, whose default (`asm-only`) keeps the
-any-source group so a listener not yet joined to the source-specific group
-still hears it. See
+The control-plane groups sit in the FF0X::B block, per BRC-126 §Beacon
+Scopes and BRC-129 §Source Mode and Address Range, exactly as the data-plane
+shard groups do; under SSM listeners join them as (S,G). See
 [configuration.md](./configuration.md#-control-group-compat--control_group_compat-default-asm-only)
-for the rollout order; moving a sender to the source-specific group before
-every listener has joined it stops discovery silently. BRC-129 has no SSM
-control group at org scope, so `org` / `both` / `all` are ASM-only.
+for `-control-group-compat`. BRC-129 has no SSM control group at org scope,
+so `org` / `both` / `all` are ASM-only.
 
 The ADVERT carries the endpoint's NACKAddr, NACKPort, Tier, Preference, Flags,
 and a stable InstanceID (CRC32c hash of `-instance`, the hostname by default). Listeners upsert endpoints
@@ -575,7 +570,7 @@ refreshed within `3 × beacon-interval` are evicted automatically.
 
 **Interface binding:** The beacon socket sets `IPV6_MULTICAST_IF` explicitly after
 `net.DialUDP` to force datagrams out the first `-egress-iface`. Without this the
-kernel may route `FF05::` (or `FF35::`) via the management interface
+kernel may route `FF05::` via the management interface
 (lower-metric default route).
 
 ## Rate limiting

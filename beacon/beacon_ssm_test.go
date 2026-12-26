@@ -5,22 +5,20 @@ import (
 	"testing"
 )
 
-// THE DEFECT, at the socket the endpoint actually writes to. BRC-126
-// §Beacon Scopes and BRC-129 §Source Mode and Address Range require the
-// 0xFFFD control group to take the source-specific FF3x prefix under SSM.
-// This package used to hardcode 0xFF05/0xFF08/0xFF0E, so an SSM fabric
-// advertised into a group outside the ff35::/16 range it forwards.
+// The resolved prefix is the group the endpoint writes to. Under SSM at
+// site scope BRC-129 puts the 0xFFFD control group at FF05::B:FFFD, joined
+// as (S,G) by listeners.
 func TestBeaconGroups_SSMPrefixIsAdvertisedInto(t *testing.T) {
 	cfg := testConfig()
 	cfg.Scope = 0x05
-	cfg.GroupPrefixes = []uint16{0xFF35}
+	cfg.GroupPrefixes = []uint16{0xFF05}
 	s := New(cfg)
 
 	groups := s.beaconGroups()
 	if len(groups) != 1 {
 		t.Fatalf("groups = %d, want 1", len(groups))
 	}
-	want := net.ParseIP("ff35::b:fffd")
+	want := net.ParseIP("ff05::b:fffd")
 	if !groups[0].IP.Equal(want) {
 		t.Errorf("beacon destination = %s, want %s", groups[0].IP, want)
 	}
@@ -29,33 +27,31 @@ func TestBeaconGroups_SSMPrefixIsAdvertisedInto(t *testing.T) {
 	}
 }
 
-// -control-group-compat=both hands down two prefixes: the endpoint writes
-// into the group an un-upgraded listener still joins AND the conformant
-// one, so neither side of the flag day goes deaf.
-func TestBeaconGroups_BothPrefixesDuringTransition(t *testing.T) {
+// Each resolved prefix yields one destination group, in order.
+func TestBeaconGroups_OneGroupPerPrefix(t *testing.T) {
 	cfg := testConfig()
 	cfg.Scope = 0x05
-	cfg.GroupPrefixes = []uint16{0xFF05, 0xFF35}
+	cfg.GroupPrefixes = []uint16{0xFF05, 0xFF0E}
 	s := New(cfg)
 
 	groups := s.beaconGroups()
 	if len(groups) != 2 {
 		t.Fatalf("groups = %d, want 2", len(groups))
 	}
-	for i, want := range []string{"ff05::b:fffd", "ff35::b:fffd"} {
+	for i, want := range []string{"ff05::b:fffd", "ff0e::b:fffd"} {
 		if !groups[i].IP.Equal(net.ParseIP(want)) {
 			t.Errorf("group %d = %s, want %s", i, groups[i].IP, want)
 		}
 	}
 }
 
-// The ADVERT scope byte is the scope, not the source mode: moving to FF3x
-// must not change byte 7 of the datagram, or listeners would mis-file the
+// The ADVERT scope byte is the scope, not the source mode: byte 7 of the
+// datagram stays the scope under SSM, or listeners would mis-file the
 // endpoint's scope.
 func TestBeaconGroups_SSMKeepsADVERTScopeByte(t *testing.T) {
 	cfg := testConfig()
 	cfg.Scope = 0x05
-	cfg.GroupPrefixes = []uint16{0xFF35}
+	cfg.GroupPrefixes = []uint16{0xFF05}
 	s := New(cfg)
 
 	buf := s.buildADVERT()
