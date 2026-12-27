@@ -226,7 +226,7 @@ func TestTeeLoadSender(t *testing.T) {
 			}
 			fr := make([]byte, frame.HeaderSizeV3+plen)
 			var txid, stid [32]byte
-			if _, err := frame.EncodeFragment(fr, txid, stid, 1, 1, 1<<20, 0, 1, frame.FrameVerV2, make([]byte, plen)); err != nil {
+			if _, err := frame.EncodeFragment(fr, txid, stid, 1, 1, 1<<20, 0, 1, frame.FrameVerV2, 0, make([]byte, plen)); err != nil {
 				t.Error(err)
 				return
 			}

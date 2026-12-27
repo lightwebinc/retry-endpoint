@@ -32,10 +32,9 @@ const ResponseSize = 16
 
 // MsgType constants for BRC-126 protocol messages.
 const (
-	msgTypeNACK      byte = 0x10
-	msgTypeMISS      byte = 0x11
-	msgTypeACK       byte = 0x12
-	msgTypeThrottled byte = 0x13 // congestion signal: back off this gap, do not escalate
+	msgTypeNACK byte = 0x10
+	msgTypeMISS byte = 0x11
+	msgTypeACK  byte = 0x12
 )
 
 // Throttle backoff hint buckets, encoded in the low nibble of the THROTTLED
@@ -469,7 +468,7 @@ func (s *Server) sendThrottled(conn net.PacketConn, src *net.UDPAddr, bucket byt
 	var buf [ResponseSize]byte
 	binary.BigEndian.PutUint32(buf[0:4], frame.MagicBSV)
 	binary.BigEndian.PutUint16(buf[4:6], frame.ProtoVer)
-	buf[6] = msgTypeThrottled
+	buf[6] = frame.MsgTypeTHROTTLED
 	buf[7] = bucket & 0x0F
 	binary.BigEndian.PutUint64(buf[8:16], seqNum)
 
