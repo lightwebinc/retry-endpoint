@@ -1005,7 +1005,7 @@ retry-endpoint \
 
 ## Helm chart
 
-Most flags documented in this file are exposed under `.config` in the Helm chart's `values.yaml`; the rest (`-tee-listen`, `-tee-ring`, `-mc-join-enabled`, `-control-group-compat`, `-cache-max-bytes`, `-cache-arena-bytes`, the `-ingress-*` tuning flags, `-rl-sender-*`, `-pprof-listen`, `-dedup-claim-timeout`, `-dedup-breaker-window`) are set through `extraEnv`. See the chart repository for installation snippets and the `values.schema.json` for validation rules.
+Most flags documented in this file are exposed under `.config` in the Helm chart's `values.yaml`; the rest (`-tee-ring` and the `-rl-sender-*` aliases) are set through `extraEnv`. See the chart repository for installation snippets and the `values.schema.json` for validation rules.
 
 Chart: [`charts/retry-endpoint`](https://github.com/lightwebinc/charts/tree/main/charts/retry-endpoint): `config.nackAddr` is effectively required; no Redis subchart bundled.
 
