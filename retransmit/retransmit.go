@@ -53,6 +53,7 @@ type Retransmitter struct {
 
 	unicastSrc    net.IP       // optional source IP for the unicast retransmit socket
 	unicastConn   *net.UDPConn // opened in Open(); used by RetransmitUnicast
+	hopLimit      int          // IPV6_MULTICAST_HOPS on egress sockets; 0 = kernel default (1)
 	multicastLoop bool         // IPV6_MULTICAST_LOOP on egress sockets (collapsed/mesh node)
 
 	mu      sync.Mutex
@@ -93,6 +94,11 @@ func (r *Retransmitter) SetUnicastSource(ip net.IP) { r.unicastSrc = ip }
 // submits locally-originated multicast to the MFC for forwarding onto the fabric
 // tunnels when loop is on (mirrors shard-proxy EGRESS_MULTICAST_LOOP). Call before Open.
 func (r *Retransmitter) SetMulticastLoop(b bool) { r.multicastLoop = b }
+
+// SetHopLimit sets IPV6_MULTICAST_HOPS for every multicast egress socket.
+// 0 leaves the kernel default (1, one segment). Call before the first
+// multicast retransmit.
+func (r *Retransmitter) SetHopLimit(n int) { r.hopLimit = n }
 
 // Open opens egress sockets for all interfaces plus the unicast retransmit socket.
 func (r *Retransmitter) Open() error {
@@ -391,6 +397,12 @@ func (r *Retransmitter) openEgressSocket(iface *net.Interface) (*net.UDPConn, er
 	if err := unix.SetsockoptInt(fd, unix.IPPROTO_IPV6, unix.IPV6_MULTICAST_IF, iface.Index); err != nil {
 		_ = udpConn.Close()
 		return nil, fmt.Errorf("set multicast interface: %w", err)
+	}
+	if r.hopLimit > 0 {
+		if err := unix.SetsockoptInt(fd, unix.IPPROTO_IPV6, unix.IPV6_MULTICAST_HOPS, r.hopLimit); err != nil {
+			_ = udpConn.Close()
+			return nil, fmt.Errorf("set multicast hop limit: %w", err)
+		}
 	}
 	if r.multicastLoop {
 		// Collapsed/mesh node: locally-originated multicast on a dummy egress iface is

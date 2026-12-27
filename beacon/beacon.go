@@ -30,6 +30,9 @@ const (
 	FlagMulticastRetransmit uint16 = 0x0010
 )
 
+// DefaultPort is the BRC-126 beacon destination port.
+const DefaultPort = 9300
+
 // Config holds beacon sender parameters.
 type Config struct {
 	NACKAddr   net.IP         // our IPv6 address for NACK reception
@@ -42,6 +45,8 @@ type Config struct {
 	InstanceID uint32         // unique instance identifier
 	GroupID    uint16         // IANA group-id occupying bytes 12–13 (default 0x000B)
 	Iface      *net.Interface // outgoing multicast interface
+	Port       int            // beacon destination UDP port; 0 = 9300
+	HopLimit   int            // IPV6_MULTICAST_HOPS; 0 = kernel default (1)
 	BindSource net.IP         // optional IPv6 to bind for beacon egress; required when SSM listeners pre-declare this retry-endpoint in sources.bootstrap.beacon
 
 	// GroupPrefixes are the upper-16-bit multicast prefixes to advertise
@@ -113,6 +118,13 @@ func (s *Sender) Run(ctx context.Context) error {
 					_ = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IPV6,
 						syscall.IPV6_MULTICAST_IF, s.cfg.Iface.Index)
 				})
+			}
+		}
+		if s.cfg.HopLimit > 0 {
+			if err := setHopLimit(conn, s.cfg.HopLimit); err != nil {
+				s.log.Error("beacon: cannot set multicast hop limit", "group", grp, "err", err)
+				_ = conn.Close()
+				continue
 			}
 		}
 		conns = append(conns, conn)
@@ -203,7 +215,10 @@ func (s *Sender) buildADVERT() []byte {
 // shard.Prefix, the same helper the data plane uses) and hands the answer
 // down in Config.GroupPrefixes.
 func (s *Sender) beaconGroups() []*net.UDPAddr {
-	beaconPort := 9300 // default beacon port
+	beaconPort := s.cfg.Port
+	if beaconPort == 0 {
+		beaconPort = DefaultPort
+	}
 
 	prefixes := s.cfg.GroupPrefixes
 	if len(prefixes) == 0 {
@@ -234,4 +249,19 @@ func legacyASMPrefixes(scope byte) []uint16 {
 		out = append(out, 0xFF0E)
 	}
 	return out
+}
+
+// setHopLimit sets IPV6_MULTICAST_HOPS on a beacon socket.
+func setHopLimit(conn *net.UDPConn, n int) error {
+	rc, err := conn.SyscallConn()
+	if err != nil {
+		return err
+	}
+	var serr error
+	if err := rc.Control(func(fd uintptr) {
+		serr = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IPV6, syscall.IPV6_MULTICAST_HOPS, n)
+	}); err != nil {
+		return err
+	}
+	return serr
 }

@@ -152,6 +152,7 @@ type Config struct {
 	DedupWindow         time.Duration // Deduplication window (default 60s)
 	DedupClaimTimeout   time.Duration // per-claim backend timeout of the dedup claims (retransmit and NACK proxy), on a client of their own (default 25ms)
 	DedupBreakerWindow  time.Duration // after a claim fails, claims are skipped this long, then one probe decides (default 5s; 0 = no breaker)
+	EgressHopLimit      int           // IPV6_MULTICAST_HOPS for beacons and multicast retransmits; 1 = one segment, raise to cross routers. Same as shard-proxy -egress-hoplimit.
 	EgressMulticastLoop bool          // IPV6_MULTICAST_LOOP on the retransmit socket; REQUIRED on a collapsed/mesh router node where egress rides a dummy mc-local iface, the kernel only submits locally-originated multicast to the MFC (for forwarding onto tunnels) when loop is on. Mirrors shard-proxy EGRESS_MULTICAST_LOOP. Default off.
 
 	// NACK proxying (cross-domain recovery). When enabled, a cache miss
@@ -197,6 +198,7 @@ type Config struct {
 
 	// Beacon (BRC-126 endpoint discovery)
 	BeaconEnabled bool
+	BeaconPort    int // destination UDP port of ADVERT beacons (the listener's -beacon-port)
 
 	// ControlGroupCompat selects which multicast prefix the control-plane
 	// groups (BRC-129 index 0xFFFD: ADVERT beacon + BRC-139 manifest) are
@@ -364,6 +366,8 @@ func Load() (*Config, error) {
 
 	flag.BoolVar(&c.SubtreeDataEnabled, "subtree-data-enabled", envBool("SUBTREE_DATA_ENABLED", false),
 		"enable BRC-132 subtree data caching: join GroupSubtreeDataAnnounce (0xFFFB) group")
+	flag.IntVar(&c.EgressHopLimit, "egress-hoplimit", envInt("EGRESS_HOPLIMIT", 1),
+		"IPv6 multicast hop limit for beacons and multicast retransmits (IPV6_MULTICAST_HOPS); raise above 1 for routed/tunneled mesh fabrics")
 	flag.BoolVar(&c.EgressMulticastLoop, "egress-multicast-loop", envBool("EGRESS_MULTICAST_LOOP", false),
 		"IPV6_MULTICAST_LOOP on the retransmit socket (collapsed/mesh node: lets locally-originated retransmits reach the MFC for fan-out onto tunnels)")
 	flag.BoolVar(&c.Debug, "debug", envBool("DEBUG", false),
@@ -399,6 +403,8 @@ func Load() (*Config, error) {
 		"beacon tier (0 = closest to source)")
 	beaconPref := flag.Uint("beacon-preference", uint(envInt("BEACON_PREFERENCE", 128)),
 		"beacon preference within tier (higher = preferred)")
+	flag.IntVar(&c.BeaconPort, "beacon-port", envInt("BEACON_PORT", 9300),
+		"destination UDP port of ADVERT beacons; must equal the listeners' -beacon-port")
 	flag.DurationVar(&c.BeaconInterval, "beacon-interval", envDuration("BEACON_INTERVAL", 60*time.Second),
 		"beacon multicast interval")
 	flag.StringVar(&c.BeaconScope, "beacon-scope", envStr("BEACON_SCOPE", "site"),
@@ -462,6 +468,12 @@ func Load() (*Config, error) {
 	// group indices are 0x0000–0x0FFF, so bits is bounded at 12.
 	if *bits < 1 || *bits > 12 {
 		return nil, fmt.Errorf("shard-bits must be in [1, 12], got %d", *bits)
+	}
+	if c.EgressHopLimit < 0 || c.EgressHopLimit > 255 {
+		return nil, fmt.Errorf("egress-hoplimit must be in [0, 255], got %d", c.EgressHopLimit)
+	}
+	if c.BeaconPort < 1 || c.BeaconPort > 65535 {
+		return nil, fmt.Errorf("beacon-port must be in [1, 65535], got %d", c.BeaconPort)
 	}
 	c.ShardBits = *bits
 	if *beefBits > 12 {

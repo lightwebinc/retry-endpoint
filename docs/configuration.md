@@ -454,6 +454,15 @@ With several interfaces, each retransmitted frame is sent out every one of them.
 UDP destination port for retransmitted frames. Must match the listeners'
 `-listen-port`.
 
+### `-egress-hoplimit` / `EGRESS_HOPLIMIT` (default: `1`)
+
+IPv6 multicast hop limit (`IPV6_MULTICAST_HOPS`) on everything this endpoint
+sends to a group: ADVERT beacons and multicast retransmits. `1` keeps them on
+one segment. Raise it on a routed or tunneled fabric, where each router takes
+one off: with `1`, listeners behind a router never hear the beacon and never
+receive a multicast repair. Same name and meaning as shard-proxy's flag; use
+the same value. `0` leaves the kernel default (1).
+
 ### `-egress-multicast-loop` / `EGRESS_MULTICAST_LOOP` (default: `false`)
 
 Set `IPV6_MULTICAST_LOOP` on the retransmit egress socket(s). **Required on a
@@ -721,6 +730,11 @@ policy.
 
 Preference weight within a tier (0–255). Higher = more preferred. Endpoints at
 the same tier are tried in descending preference order.
+
+### `-beacon-port` / `BEACON_PORT` (default: `9300`)
+
+UDP destination port of ADVERT beacons. Must equal the listeners'
+`-beacon-port`.
 
 ### `-beacon-interval` / `BEACON_INTERVAL` (default: `60s`)
 
