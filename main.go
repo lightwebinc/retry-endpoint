@@ -402,6 +402,7 @@ func run() error {
 	retrans.SetBEEF(beefEngine)
 	retrans.SetUnicastSource(nackBindIP)
 	retrans.SetMulticastLoop(cfg.EgressMulticastLoop)
+	retrans.SetHopLimit(cfg.EgressHopLimit)
 	if err := retrans.Open(); err != nil {
 		return err
 	}
@@ -673,6 +674,8 @@ func run() error {
 			InstanceID:    hashInstanceID(host),
 			GroupID:       cfg.MCGroupID,
 			Iface:         beaconIface,
+			Port:          cfg.BeaconPort,
+			HopLimit:      cfg.EgressHopLimit,
 			BindSource:    bindSrc,
 			GroupPrefixes: beaconPrefixes,
 		}
