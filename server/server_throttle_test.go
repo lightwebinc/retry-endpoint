@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/lightwebinc/retry-endpoint/ratelimit"
+	"github.com/lightwebinc/shard-common/frame"
 	"github.com/lightwebinc/shard-common/shard"
 )
 
@@ -38,8 +39,8 @@ func TestProcessNACK_ThrottleResponse_SequenceTier(t *testing.T) {
 	if len(conn.written) != 1 {
 		t.Fatalf("expected 1 THROTTLED response, got %d", len(conn.written))
 	}
-	if got := conn.written[0][6]; got != msgTypeThrottled {
-		t.Fatalf("response type = 0x%02X, want THROTTLED (0x%02X)", got, msgTypeThrottled)
+	if got := conn.written[0][6]; got != frame.MsgTypeTHROTTLED {
+		t.Fatalf("response type = 0x%02X, want THROTTLED (0x%02X)", got, frame.MsgTypeTHROTTLED)
 	}
 	if got := conn.written[0][7] & 0x0F; got != throttleBucketSequence {
 		t.Errorf("bucket = %d, want %d (sequence)", got, throttleBucketSequence)
@@ -74,8 +75,8 @@ func TestProcessNACK_ThrottleResponse_ChainTier(t *testing.T) {
 	if len(conn.written) != 1 {
 		t.Fatalf("expected 1 THROTTLED response, got %d", len(conn.written))
 	}
-	if got := conn.written[0][6]; got != msgTypeThrottled {
-		t.Fatalf("response type = 0x%02X, want THROTTLED (0x%02X)", got, msgTypeThrottled)
+	if got := conn.written[0][6]; got != frame.MsgTypeTHROTTLED {
+		t.Fatalf("response type = 0x%02X, want THROTTLED (0x%02X)", got, frame.MsgTypeTHROTTLED)
 	}
 	if got := conn.written[0][7] & 0x0F; got != throttleBucketChain {
 		t.Errorf("bucket = %d, want %d (chain)", got, throttleBucketChain)
@@ -116,8 +117,8 @@ func TestProcessNACK_ThrottleResponse_GroupTier(t *testing.T) {
 	if len(conn.written) != 1 {
 		t.Fatalf("expected 1 THROTTLED response, got %d", len(conn.written))
 	}
-	if got := conn.written[0][6]; got != msgTypeThrottled {
-		t.Fatalf("response type = 0x%02X, want THROTTLED (0x%02X), never ACK", got, msgTypeThrottled)
+	if got := conn.written[0][6]; got != frame.MsgTypeTHROTTLED {
+		t.Fatalf("response type = 0x%02X, want THROTTLED (0x%02X), never ACK", got, frame.MsgTypeTHROTTLED)
 	}
 	if got := conn.written[0][7] & 0x0F; got != throttleBucketGroup {
 		t.Errorf("bucket = %d, want %d (group)", got, throttleBucketGroup)
