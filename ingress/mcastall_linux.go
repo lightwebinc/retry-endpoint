@@ -17,7 +17,7 @@ import "golang.org/x/sys/unix"
 // create a per-source series that can never advance.
 //
 // Turning it off makes what this cache holds equal what it declared. Verified
-// safe rather than assumed: on testnet the side-fed edge and the listener-less
+// safe rather than assumed: in a live fabric the side-fed edge and the listener-less
 // spine cached byte-identical totals, so it was contributing no coverage; the
 // only band received-but-not-joined is 0xFFFC, BRC-127 group announces, which
 // are TTL-refreshed soft state that self-heals and is deliberately not a
