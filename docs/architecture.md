@@ -546,8 +546,8 @@ when claims start failing and once when they are answered again.
 ## Beacon discovery (BRC-126)
 
 The beacon sender runs as a separate goroutine and fires every `beacon-interval`
-(default 60 s). It sends a 56-byte ADVERT datagram to UDP port 9300 (fixed:
-the listener's `-beacon-port` default) of the configured beacon multicast group:
+(default 60 s). It sends a 56-byte ADVERT datagram to `-beacon-port` (default 9300, which
+must equal the listeners' `-beacon-port`) of the configured beacon multicast group:
 
 | `-beacon-scope` | ASM group(s)     | SSM group(s)     | Purpose                                        |
 | --------------- | ---------------- | ---------------- | ---------------------------------------------- |

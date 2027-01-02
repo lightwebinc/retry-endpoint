@@ -58,9 +58,9 @@ func (r *Recorder) SetHostInfo(inv hostinfo.Inventory) {
 // it, but [Recorder.FrameCached] creates the series on the data path with no
 // roster check, so a single leaked own-source frame births the pair
 // permanently at a frozen count. The ingress socket now disables
-// IPV6_MULTICAST_ALL (the leak path that produced exactly this on testnet:
+// IPV6_MULTICAST_ALL (the leak path that produced exactly this in a live fabric:
 // a co-located listener's joins side-feeding the wildcard socket), so this
-// gauge is defence-in-depth: it keeps the alert honest on binaries or kernels
+// gauge is defense in depth: it keeps the alert honest on binaries or kernels
 // where the sockopt is absent, and against any future leak path. The
 // RetryCacheSourceStarved rule subtracts the pair (and only the pair) with
 // `unless on(site, source)`. Best-effort; registration errors are ignored.
