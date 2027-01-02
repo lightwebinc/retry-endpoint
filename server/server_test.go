@@ -162,6 +162,15 @@ func TestValidateNACK_badMagic(t *testing.T) {
 	}
 }
 
+// BRC-126: a receiver drops a message whose ProtoVer differs.
+func TestValidateNACK_badProtoVer(t *testing.T) {
+	buf := buildNACK(msgTypeNACK, 0, 42, 42)
+	binary.BigEndian.PutUint16(buf[4:6], frame.ProtoVer+1)
+	if err := validateNACK(buf); err == nil {
+		t.Fatal("expected error for bad protocol version")
+	}
+}
+
 func TestValidateNACK_badMsgType(t *testing.T) {
 	buf := buildNACK(0xFF, 0, 42, 42)
 	if err := validateNACK(buf); err == nil {
