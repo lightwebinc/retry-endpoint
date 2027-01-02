@@ -17,7 +17,7 @@ This repository's own source is Apache-2.0 and is in LICENSE, not here.
 Contents:
    1. github.com/aerospike/aerospike-client-go/v8  (Apache License 2.0)
    2. github.com/beorn7/perks  (MIT License)
-   3. github.com/cenkalti/backoff/v5  (MIT License)
+   3. github.com/cenkalti/backoff/v7  (MIT License)
    4. github.com/cespare/xxhash/v2  (MIT License)
    5. github.com/go-logr/logr  (Apache License 2.0)
    6. github.com/go-logr/stdr  (Apache License 2.0)
@@ -25,39 +25,40 @@ Contents:
    8. github.com/grpc-ecosystem/grpc-gateway/v2  (BSD License)
    9. github.com/lightwebinc/shard-common  (Apache License 2.0)
   10. github.com/munnerz/goautoneg  (BSD License)
-  11. github.com/prometheus/client_golang  (Apache License 2.0)
-  12. github.com/prometheus/client_model  (Apache License 2.0)
-  13. github.com/prometheus/common  (Apache License 2.0)
-  14. github.com/prometheus/otlptranslator  (Apache License 2.0)
-  15. github.com/prometheus/procfs  (Apache License 2.0)
-  16. github.com/redis/go-redis/v9  (BSD License)
-  17. github.com/shirou/gopsutil/v4  (BSD License)
-  18. github.com/tklauser/go-sysconf  (BSD License)
-  19. github.com/tklauser/numcpus  (Apache License 2.0)
-  20. github.com/yuin/gopher-lua  (MIT License)
-  21. go.opentelemetry.io/auto/sdk  (Apache License 2.0)
-  22. go.opentelemetry.io/otel  (Apache License 2.0, BSD License)
-  23. go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc  (Apache License 2.0, BSD License)
-  24. go.opentelemetry.io/otel/exporters/otlp/otlptrace  (Apache License 2.0, BSD License)
-  25. go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc  (Apache License 2.0, BSD License)
-  26. go.opentelemetry.io/otel/exporters/prometheus  (Apache License 2.0, BSD License)
-  27. go.opentelemetry.io/otel/log  (Apache License 2.0, BSD License)
-  28. go.opentelemetry.io/otel/metric  (Apache License 2.0, BSD License)
-  29. go.opentelemetry.io/otel/sdk  (Apache License 2.0, BSD License)
-  30. go.opentelemetry.io/otel/sdk/metric  (Apache License 2.0, BSD License)
-  31. go.opentelemetry.io/otel/trace  (Apache License 2.0, BSD License)
-  32. go.opentelemetry.io/proto/otlp  (Apache License 2.0)
-  33. go.uber.org/atomic  (MIT License)
-  34. golang.org/x/net  (BSD License)
-  35. golang.org/x/sync  (BSD License)
-  36. golang.org/x/sys  (BSD License)
-  37. golang.org/x/text  (BSD License)
-  38. golang.org/x/time  (BSD License)
-  39. google.golang.org/genproto/googleapis/api  (Apache License 2.0)
-  40. google.golang.org/genproto/googleapis/rpc  (Apache License 2.0)
-  41. google.golang.org/grpc  (Apache License 2.0)
-  42. google.golang.org/protobuf  (BSD License)
-  43. gopkg.in/yaml.v3  (MIT License, Apache License 2.0)
+  11. github.com/pandatix/go-abnf  (MIT License)
+  12. github.com/prometheus/client_golang  (Apache License 2.0)
+  13. github.com/prometheus/client_model  (Apache License 2.0)
+  14. github.com/prometheus/common  (Apache License 2.0)
+  15. github.com/prometheus/otlptranslator  (Apache License 2.0)
+  16. github.com/prometheus/procfs  (Apache License 2.0)
+  17. github.com/redis/go-redis/v9  (BSD License)
+  18. github.com/shirou/gopsutil/v4  (BSD License)
+  19. github.com/tklauser/go-sysconf  (BSD License)
+  20. github.com/tklauser/numcpus  (Apache License 2.0)
+  21. github.com/yuin/gopher-lua  (MIT License)
+  22. go.opentelemetry.io/auto/sdk  (Apache License 2.0)
+  23. go.opentelemetry.io/otel  (Apache License 2.0, BSD License)
+  24. go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc  (Apache License 2.0, BSD License)
+  25. go.opentelemetry.io/otel/exporters/otlp/otlptrace  (Apache License 2.0, BSD License)
+  26. go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc  (Apache License 2.0, BSD License)
+  27. go.opentelemetry.io/otel/exporters/prometheus  (Apache License 2.0, BSD License)
+  28. go.opentelemetry.io/otel/log  (Apache License 2.0, BSD License)
+  29. go.opentelemetry.io/otel/metric  (Apache License 2.0, BSD License)
+  30. go.opentelemetry.io/otel/sdk  (Apache License 2.0, BSD License)
+  31. go.opentelemetry.io/otel/sdk/metric  (Apache License 2.0, BSD License)
+  32. go.opentelemetry.io/otel/trace  (Apache License 2.0, BSD License)
+  33. go.opentelemetry.io/proto/otlp  (Apache License 2.0)
+  34. go.uber.org/atomic  (MIT License)
+  35. golang.org/x/net  (BSD License)
+  36. golang.org/x/sync  (BSD License)
+  37. golang.org/x/sys  (BSD License)
+  38. golang.org/x/text  (BSD License)
+  39. golang.org/x/time  (BSD License)
+  40. google.golang.org/genproto/googleapis/api  (Apache License 2.0)
+  41. google.golang.org/genproto/googleapis/rpc  (Apache License 2.0)
+  42. google.golang.org/grpc  (Apache License 2.0)
+  43. google.golang.org/protobuf  (BSD License)
+  44. gopkg.in/yaml.v3  (MIT License, Apache License 2.0)
 
 ================================================================================
 1. github.com/aerospike/aerospike-client-go/v8
@@ -294,7 +295,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-3. github.com/cenkalti/backoff/v5
+3. github.com/cenkalti/backoff/v7
    MIT License
 ================================================================================
 
@@ -1164,7 +1165,34 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-11. github.com/prometheus/client_golang
+11. github.com/pandatix/go-abnf
+   MIT License
+================================================================================
+
+MIT License
+
+Copyright (c) 2024 Lucas TESSON - PandatiX <lucastesson@protonmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+12. github.com/prometheus/client_golang
    Apache License 2.0
 ================================================================================
 
@@ -1394,7 +1422,7 @@ Copyright 2010 The Go Authors
 See source code for license details.
 
 ================================================================================
-12. github.com/prometheus/client_model
+13. github.com/prometheus/client_model
    Apache License 2.0
 ================================================================================
 
@@ -1611,7 +1639,7 @@ This product includes software developed at
 SoundCloud Ltd. (http://soundcloud.com/).
 
 ================================================================================
-13. github.com/prometheus/common
+14. github.com/prometheus/common
    Apache License 2.0
 ================================================================================
 
@@ -1828,7 +1856,7 @@ This product includes software developed at
 SoundCloud Ltd. (http://soundcloud.com/).
 
 ================================================================================
-14. github.com/prometheus/otlptranslator
+15. github.com/prometheus/otlptranslator
    Apache License 2.0
 ================================================================================
 
@@ -2035,7 +2063,7 @@ SoundCloud Ltd. (http://soundcloud.com/).
    limitations under the License.
 
 ================================================================================
-15. github.com/prometheus/procfs
+16. github.com/prometheus/procfs
    Apache License 2.0
 ================================================================================
 
@@ -2254,7 +2282,7 @@ This product includes software developed at
 SoundCloud Ltd. (http://soundcloud.com/).
 
 ================================================================================
-16. github.com/redis/go-redis/v9
+17. github.com/redis/go-redis/v9
    BSD License
 ================================================================================
 
@@ -2285,7 +2313,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-17. github.com/shirou/gopsutil/v4
+18. github.com/shirou/gopsutil/v4
    BSD License
 ================================================================================
 
@@ -2352,7 +2380,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-18. github.com/tklauser/go-sysconf
+19. github.com/tklauser/go-sysconf
    BSD License
 ================================================================================
 
@@ -2387,7 +2415,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-19. github.com/tklauser/numcpus
+20. github.com/tklauser/numcpus
    Apache License 2.0
 ================================================================================
 
@@ -2595,7 +2623,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    limitations under the License.
 
 ================================================================================
-20. github.com/yuin/gopher-lua
+21. github.com/yuin/gopher-lua
    MIT License
 ================================================================================
 
@@ -2622,7 +2650,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-21. go.opentelemetry.io/auto/sdk
+22. go.opentelemetry.io/auto/sdk
    Apache License 2.0
 ================================================================================
 
@@ -2829,7 +2857,7 @@ SOFTWARE.
    limitations under the License.
 
 ================================================================================
-22. go.opentelemetry.io/otel
+23. go.opentelemetry.io/otel
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -3066,7 +3094,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-23. go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc
+24. go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -3303,7 +3331,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-24. go.opentelemetry.io/otel/exporters/otlp/otlptrace
+25. go.opentelemetry.io/otel/exporters/otlp/otlptrace
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -3540,7 +3568,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-25. go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc
+26. go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -3777,7 +3805,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-26. go.opentelemetry.io/otel/exporters/prometheus
+27. go.opentelemetry.io/otel/exporters/prometheus
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -4014,7 +4042,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-27. go.opentelemetry.io/otel/log
+28. go.opentelemetry.io/otel/log
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -4251,7 +4279,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-28. go.opentelemetry.io/otel/metric
+29. go.opentelemetry.io/otel/metric
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -4488,7 +4516,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-29. go.opentelemetry.io/otel/sdk
+30. go.opentelemetry.io/otel/sdk
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -4725,7 +4753,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-30. go.opentelemetry.io/otel/sdk/metric
+31. go.opentelemetry.io/otel/sdk/metric
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -4962,7 +4990,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-31. go.opentelemetry.io/otel/trace
+32. go.opentelemetry.io/otel/trace
    Apache License 2.0, BSD License
 ================================================================================
 
@@ -5199,7 +5227,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-32. go.opentelemetry.io/proto/otlp
+33. go.opentelemetry.io/proto/otlp
    Apache License 2.0
 ================================================================================
 
@@ -5406,7 +5434,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    limitations under the License.
 
 ================================================================================
-33. go.uber.org/atomic
+34. go.uber.org/atomic
    MIT License
 ================================================================================
 
@@ -5431,7 +5459,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-34. golang.org/x/net
+35. golang.org/x/net
    BSD License
 ================================================================================
 
@@ -5464,7 +5492,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-35. golang.org/x/sync
+36. golang.org/x/sync
    BSD License
 ================================================================================
 
@@ -5497,7 +5525,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-36. golang.org/x/sys
+37. golang.org/x/sys
    BSD License
 ================================================================================
 
@@ -5530,7 +5558,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-37. golang.org/x/text
+38. golang.org/x/text
    BSD License
 ================================================================================
 
@@ -5563,7 +5591,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-38. golang.org/x/time
+39. golang.org/x/time
    BSD License
 ================================================================================
 
@@ -5596,7 +5624,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-39. google.golang.org/genproto/googleapis/api
+40. google.golang.org/genproto/googleapis/api
    Apache License 2.0
 ================================================================================
 
@@ -5804,7 +5832,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    limitations under the License.
 
 ================================================================================
-40. google.golang.org/genproto/googleapis/rpc
+41. google.golang.org/genproto/googleapis/rpc
    Apache License 2.0
 ================================================================================
 
@@ -6012,7 +6040,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    limitations under the License.
 
 ================================================================================
-41. google.golang.org/grpc
+42. google.golang.org/grpc
    Apache License 2.0
 ================================================================================
 
@@ -6238,7 +6266,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ================================================================================
-42. google.golang.org/protobuf
+43. google.golang.org/protobuf
    BSD License
 ================================================================================
 
@@ -6271,7 +6299,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-43. gopkg.in/yaml.v3
+44. gopkg.in/yaml.v3
    MIT License, Apache License 2.0
 ================================================================================
 
