@@ -518,6 +518,9 @@ func validateNACK(datagram []byte) error {
 	if binary.BigEndian.Uint32(datagram[0:4]) != frame.MagicBSV {
 		return fmt.Errorf("invalid magic: 0x%08X", binary.BigEndian.Uint32(datagram[0:4]))
 	}
+	if v := binary.BigEndian.Uint16(datagram[4:6]); v != frame.ProtoVer {
+		return fmt.Errorf("invalid protocol version: 0x%04X", v)
+	}
 	if datagram[6] != msgTypeNACK {
 		return fmt.Errorf("invalid message type: 0x%02X", datagram[6])
 	}
